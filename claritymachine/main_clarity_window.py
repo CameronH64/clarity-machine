@@ -19,7 +19,7 @@ from claritymachine.youtube_api import (
 )
 
 
-class MainWindow(QMainWindow):
+class MainClarityWindow(QMainWindow):
     def __init__(self) -> None:
         super().__init__()
         self.setWindowTitle("ClarityMachine")

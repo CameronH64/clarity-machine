@@ -2,7 +2,7 @@ import sys
 
 from PyQt6.QtWidgets import QApplication
 
-from claritymachine.main_window import MainWindow
+from claritymachine.main_clarity_window import MainClarityWindow
 
 
 def main() -> int:
@@ -10,7 +10,10 @@ def main() -> int:
     app.setApplicationName("ClarityMachine")
     app.setOrganizationName("ClarityMachine")
 
-    window = MainWindow()
-    window.show()
+    main_clarity_window = MainClarityWindow()
+    main_clarity_window.show()
 
     return app.exec()
+
+if __name__ == "__main__":
+    main()
