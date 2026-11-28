@@ -10,7 +10,7 @@ from PyQt6.QtWidgets import (
     QWidget,
 )
 
-from claritymachine.channel_details import ChannelDetailsWindow, make_avatar
+from claritymachine.channel_details_window import ChannelDetailsWindow, make_avatar
 from claritymachine.youtube_api import (
     Channel,
     DummyYouTubeApi,
@@ -20,6 +20,7 @@ from claritymachine.youtube_api import (
 
 
 class MainClarityWindow(QMainWindow):
+
     def __init__(self) -> None:
         super().__init__()
         self.setWindowTitle("ClarityMachine")
@@ -61,7 +62,7 @@ class MainClarityWindow(QMainWindow):
         self._channel_input.setFixedHeight(110)
         self._channel_input.setAccessibleName("YouTube channel URLs")
 
-        submit_button = QPushButton("Load channels")
+        submit_button = QPushButton("Sync channels")
         submit_button.clicked.connect(self._load_channels)
 
         self._channel_list_layout = QVBoxLayout()
@@ -97,7 +98,7 @@ class MainClarityWindow(QMainWindow):
             QMessageBox.warning(self, "Invalid channel list", str(error))
             return
         except YouTubeApiError as error:
-            QMessageBox.critical(self, "Could not load channels", str(error))
+            QMessageBox.critical(self, "Could not sync channels", str(error))
             return
 
         self._clear_channel_cards()
