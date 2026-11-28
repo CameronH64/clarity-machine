@@ -1,4 +1,4 @@
-from claritymachine.app import main
+from claritymachine.frontend.app import main
 
 
 if __name__ == "__main__":

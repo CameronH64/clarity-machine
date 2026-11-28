@@ -2,7 +2,7 @@ import sys
 
 from PyQt6.QtWidgets import QApplication
 
-from claritymachine.main_clarity_window import MainClarityWindow
+from claritymachine.frontend.main_clarity_window import MainClarityWindow
 
 
 def main() -> int:

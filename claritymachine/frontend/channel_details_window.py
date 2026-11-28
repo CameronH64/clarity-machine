@@ -11,7 +11,7 @@ from PyQt6.QtWidgets import (
     QWidget,
 )
 
-from claritymachine.youtube_api import Channel, Video
+from claritymachine.backend.youtube_api import Channel, Video
 
 
 def make_avatar(name: str, color: str, size: int = 64) -> QPixmap:

@@ -10,8 +10,8 @@ from PyQt6.QtWidgets import (
     QWidget,
 )
 
-from claritymachine.channel_details_window import ChannelDetailsWindow, make_avatar
-from claritymachine.youtube_api import (
+from claritymachine.frontend.channel_details_window import ChannelDetailsWindow, make_avatar
+from claritymachine.backend.youtube_api import (
     Channel,
     DummyYouTubeApi,
     YouTubeApiError,
