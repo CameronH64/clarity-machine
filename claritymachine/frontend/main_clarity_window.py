@@ -9,6 +9,7 @@ from PyQt6.QtWidgets import (
     QVBoxLayout,
     QWidget,
 )
+import yaml
 
 from claritymachine.frontend.channel_details_window import ChannelDetailsWindow, make_avatar
 from claritymachine.backend.youtube_api import (
@@ -61,22 +62,34 @@ class MainClarityWindow(QMainWindow):
         )
         instructions.setWordWrap(True)
 
-        self._channel_input = QPlainTextEdit()
+        self._channel_input = QPlainTextEdit()      # TODO: Convert this from a QPlainTextEdit to something more robust.
 
         # First, check contents of YouTube channels config.
 
-        with open("./youtube_channels.yaml", mode="r") as channel_file:
-            channel_contents = channel_file.read()
+        # TODO: Does this path need to stay relative? Also, put path in a config?
+        with open("./youtube_channels.yaml", mode="r", encoding="utf-8") as channel_file:
+            channel_contents = yaml.safe_load(channel_file)
 
         # If it has channel information, set it in the config file.
         if channel_contents:
-            self._channel_input.setPlainText(channel_contents)
+
+            input_box_contents = []
+
+            for youtube_channel in channel_contents["channel_details"]:
+                channel_name = youtube_channel["channel_name"]
+                channel_upload_id = youtube_channel["channel_upload_id"]
+                input_box_contents.append(f"{channel_name}: {channel_upload_id}\n")
+
+            self._channel_input.setPlainText("".join(input_box_contents))
 
         # If it's empty, then put in placeholder text.
         else:
             self._channel_input.setPlaceholderText(
-                "https://www.youtube.com/@DummyChannel"
+                "DummyChannel: UUwlk2dj334223pj2jpo2WFQ"
             )
+
+        # TODO: Add CTRL+W to exit keyboard shortcut.
+        # TODO: Add menu option that tells keyboard shortcuts.
 
         # If not empty, populate it with this the config contents.
         self._channel_input.setFixedHeight(110)
