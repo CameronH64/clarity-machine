@@ -6,6 +6,7 @@ from claritymachine.frontend.main_clarity_window import MainClarityWindow
 
 
 def main() -> int:
+
     app = QApplication(sys.argv)
     app.setApplicationName("ClarityMachine")
     app.setOrganizationName("ClarityMachine")

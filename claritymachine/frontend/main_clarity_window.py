@@ -22,17 +22,23 @@ from claritymachine.backend.youtube_api import (
 class MainClarityWindow(QMainWindow):
 
     def __init__(self) -> None:
+
+        # Initialize base UI and attributes.
+
         super().__init__()
         self.setWindowTitle("ClarityMachine")
         self.resize(900, 650)
 
+        # Initialize UI objects.
+
         self._api = DummyYouTubeApi()
-        self._detail_windows: dict[str, ChannelDetailsWindow] = {}
+        self._channel_detail_windows: dict[str, ChannelDetailsWindow] = {}
         self._create_menu()
         self._create_content()
         self.statusBar().showMessage("Ready")
 
     def _create_menu(self) -> None:
+
         file_menu = self.menuBar().addMenu("&File")
         exit_action = QAction("E&xit", self)
         exit_action.setShortcut("Ctrl+Q")
@@ -56,8 +62,7 @@ class MainClarityWindow(QMainWindow):
 
         self._channel_input = QPlainTextEdit()
         self._channel_input.setPlaceholderText(
-            "https://www.youtube.com/@DummyChannel\n"
-            "https://www.youtube.com/@AnotherChannel"
+            "https://www.youtube.com/@DummyChannel"
         )
         self._channel_input.setFixedHeight(110)
         self._channel_input.setAccessibleName("YouTube channel URLs")
@@ -135,12 +140,12 @@ class MainClarityWindow(QMainWindow):
         )
 
     def _show_channel(self, channel: Channel) -> None:
-        window = self._detail_windows.get(channel.url)
+        window = self._channel_detail_windows.get(channel.url)
         if window is None:
             window = ChannelDetailsWindow(channel, self)
-            self._detail_windows[channel.url] = window
+            self._channel_detail_windows[channel.url] = window
             window.destroyed.connect(
-                lambda _object=None, url=channel.url: self._detail_windows.pop(
+                lambda _object=None, url=channel.url: self._channel_detail_windows.pop(
                     url, None
                 )
             )
