@@ -1,4 +1,4 @@
-from PyQt6.QtGui import QAction, QIcon
+from PyQt6.QtGui import QAction, QIcon, QFont, QFontDatabase
 from PyQt6.QtWidgets import (
     QLabel,
     QMainWindow,
@@ -10,6 +10,7 @@ from PyQt6.QtWidgets import (
     QWidget,
 )
 import yaml
+from PyQt6.uic.properties import QtGui
 
 from claritymachine.frontend.channel_details_window import ChannelDetailsWindow, make_avatar
 from claritymachine.backend.youtube_api import (
@@ -62,7 +63,19 @@ class MainClarityWindow(QMainWindow):
         )
         instructions.setWordWrap(True)
 
+        # Create the channel input window for YouTube channels.
         self._channel_input = QPlainTextEdit()      # TODO: Convert this from a QPlainTextEdit to something more robust.
+
+        # Set custom font details.
+        font_path = r"./fonts/JetBrainsMono-Regular.ttf"        # TODO: Parameterize this.
+        font_id = QFontDatabase.addApplicationFont(font_path)
+        families = QFontDatabase.applicationFontFamilies(font_id)
+
+        # Set font itself.
+        channel_input_font = QFont(families[0], 14)
+        channel_input_font.setStyleHint(QFont.StyleHint.Helvetica)
+        channel_input_font.setFixedPitch(True)
+        self._channel_input.setFont(channel_input_font)
 
         # First, check contents of YouTube channels config.
 
