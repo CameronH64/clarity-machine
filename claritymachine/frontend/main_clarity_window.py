@@ -34,7 +34,7 @@ class MainClarityWindow(QMainWindow):
         self._api = DummyYouTubeApi()
         self._channel_detail_windows: dict[str, ChannelDetailsWindow] = {}
         self._create_menu()
-        self._create_content()
+        self._create_main_window_content()
         self.statusBar().showMessage("Ready")
 
     def _create_menu(self) -> None:
@@ -50,7 +50,8 @@ class MainClarityWindow(QMainWindow):
         about_action.triggered.connect(self._show_about)
         help_menu.addAction(about_action)
 
-    def _create_content(self) -> None:
+    def _create_main_window_content(self) -> None:
+
         heading = QLabel("YouTube channel library")
         heading.setObjectName("heading")
 
@@ -61,9 +62,23 @@ class MainClarityWindow(QMainWindow):
         instructions.setWordWrap(True)
 
         self._channel_input = QPlainTextEdit()
-        self._channel_input.setPlaceholderText(
-            "https://www.youtube.com/@DummyChannel"
-        )
+
+        # First, check contents of YouTube channels config.
+
+        with open("./youtube_channels.yaml", mode="r") as channel_file:
+            channel_contents = channel_file.read()
+
+        # If it has channel information, set it in the config file.
+        if channel_contents:
+            self._channel_input.setPlainText(channel_contents)
+
+        # If it's empty, then put in placeholder text.
+        else:
+            self._channel_input.setPlaceholderText(
+                "https://www.youtube.com/@DummyChannel"
+            )
+
+        # If not empty, populate it with this the config contents.
         self._channel_input.setFixedHeight(110)
         self._channel_input.setAccessibleName("YouTube channel URLs")
 
