@@ -1,7 +1,5 @@
-# This list will be managed via the GUI.
-# It contains the channel upload ids (id of playlist that contains every video on that YouTube channel).
 channel_details:
-  - channel_name: CasuallyExplained
-    channel_upload_id: UUr3cBLTYmIK9kY0F_OdFWFQ
-  - channel_name: Ahoy
-    channel_upload_id: UUE1jXbVAGJQEORz9nZqb5bQ
+- channel_name: CasuallyExplained
+  channel_upload_id: UUr3cBLTYmIK9kY0F_OdFWFQ
+- channel_name: Ahoy
+  channel_upload_id: UUE1jXbVAGJQEORz9nZqb5bQ

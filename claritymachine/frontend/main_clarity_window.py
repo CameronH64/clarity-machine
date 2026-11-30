@@ -1,3 +1,5 @@
+from pathlib import Path
+
 from PyQt6.QtGui import QAction, QIcon, QFont, QFontDatabase
 from PyQt6.QtWidgets import (
     QLabel,
@@ -7,10 +9,9 @@ from PyQt6.QtWidgets import (
     QPlainTextEdit,
     QScrollArea,
     QVBoxLayout,
-    QWidget,
+    QWidget, QTableWidget, QHBoxLayout, QTableWidgetItem,
 )
 import yaml
-from PyQt6.uic.properties import QtGui
 
 from claritymachine.frontend.channel_details_window import ChannelDetailsWindow, make_avatar
 from claritymachine.backend.youtube_api import (
@@ -20,6 +21,7 @@ from claritymachine.backend.youtube_api import (
     parse_channel_urls,
 )
 
+HEADERS = ["YouTube Channel Name", "YouTube Channel Upload ID"]
 
 class MainClarityWindow(QMainWindow):
 
@@ -32,7 +34,7 @@ class MainClarityWindow(QMainWindow):
         self.resize(900, 650)
 
         # Initialize UI objects.
-
+        self.yaml_path = Path("./youtube_channels.yaml")
         self._api = DummyYouTubeApi()
         self._channel_detail_windows: dict[str, ChannelDetailsWindow] = {}
         self._create_menu()
@@ -80,7 +82,7 @@ class MainClarityWindow(QMainWindow):
         # First, check contents of YouTube channels config.
 
         # TODO: Does this path need to stay relative? Also, put path in a config?
-        with open("./youtube_channels.yaml", mode="r", encoding="utf-8") as channel_file:
+        with open(self.yaml_path, mode="r", encoding="utf-8") as channel_file:
             channel_contents = yaml.safe_load(channel_file)
 
         # If it has channel information, set it in the config file.
@@ -108,8 +110,27 @@ class MainClarityWindow(QMainWindow):
         self._channel_input.setFixedHeight(110)
         self._channel_input.setAccessibleName("YouTube channel URLs")
 
-        submit_button = QPushButton("Sync channels")
-        submit_button.clicked.connect(self._load_channels)
+        sync_channels_button = QPushButton("Sync channels")
+        sync_channels_button.clicked.connect(self._load_channels)
+
+        self.table = QTableWidget(0, 2, self)
+        self.table.setHorizontalHeaderLabels(HEADERS)
+        self.table.setColumnWidth(0, 300)
+        self.table.horizontalHeader().setStretchLastSection(True)
+
+        self.add_row_btn = QPushButton("Add Row", self)
+        self.add_row_btn.clicked.connect(self.add_row)
+
+        self.delete_row_btn = QPushButton("Delete Selected Rows", self)
+        self.delete_row_btn.clicked.connect(self.delete_selected_rows)
+
+        self.save_btn = QPushButton("Save", self)
+        self.save_btn.clicked.connect(self.save_yaml)
+
+        button_row = QHBoxLayout()
+        button_row.addWidget(self.add_row_btn)
+        button_row.addWidget(self.delete_row_btn)
+        button_row.addWidget(self.save_btn)
 
         self._channel_list_layout = QVBoxLayout()
         self._channel_list_layout.setContentsMargins(0, 0, 0, 0)
@@ -130,11 +151,15 @@ class MainClarityWindow(QMainWindow):
         layout = QVBoxLayout(content)
         layout.addWidget(heading)
         layout.addWidget(instructions)
-        layout.addWidget(self._channel_input)
-        layout.addWidget(submit_button)
+        # layout.addWidget(self._channel_input)
+        # layout.addWidget(sync_channels_button)
+        layout.addWidget(self.table)
+        layout.addLayout(button_row)
         layout.addWidget(self._list_heading)
         layout.addWidget(scroll_area, stretch=1)
         self.setCentralWidget(content)
+
+        self.load_yaml()
 
     def _load_channels(self) -> None:
         try:
@@ -201,3 +226,55 @@ class MainClarityWindow(QMainWindow):
             "ClarityMachine is a YouTube channel library scaffold. "
             "Channel data is currently provided by a local mock API.",
         )
+
+    # Table Methods.
+
+    def add_row(self, col1: str = "", col2: str = "") -> None:
+        row_idx = self.table.rowCount()
+        self.table.insertRow(row_idx)
+        self.table.setItem(row_idx, 0, QTableWidgetItem(col1))
+        self.table.setItem(row_idx, 1, QTableWidgetItem(col2))
+
+    def delete_selected_rows(self) -> None:
+
+        selected_rows = {index.row() for index in self.table.selectedIndexes()}
+
+        for row_idx in sorted(selected_rows, reverse=True):
+            self.table.removeRow(row_idx)
+
+    def load_yaml(self) -> None:
+
+        self.table.setRowCount(0)
+
+        if not self.yaml_path.exists():
+            return
+
+        with self.yaml_path.open("r", encoding="utf-8") as f:
+            data = yaml.safe_load(f)
+
+        for entry in data["channel_details"]:
+            if isinstance(entry, dict):
+                v1 = entry.get("channel_name", "")
+                v2 = entry.get("channel_upload_id", "")
+                self.add_row(
+                    "" if v1 is None else str(v1),
+                    "" if v2 is None else str(v2),
+                )
+
+    def save_yaml(self) -> None:
+
+        rows: list[dict[str, str]] = []
+
+        for row_idx in range(self.table.rowCount()):
+            item1 = self.table.item(row_idx, 0)
+            item2 = self.table.item(row_idx, 1)
+            val1 = item1.text() if item1 is not None else ""
+            val2 = item2.text() if item2 is not None else ""
+            rows.append({"channel_name": val1, "channel_upload_id": val2})
+
+        payload = {"channel_details": rows}     # TODO: Undo this hardcoding.
+
+        with self.yaml_path.open("w", encoding="utf-8") as f:
+            yaml.safe_dump(payload, f, sort_keys=False, allow_unicode=True)
+
+        QMessageBox.information(self, "Saved", f"Saved {len(rows)} rows to {self.yaml_path}.")
