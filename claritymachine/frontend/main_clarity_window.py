@@ -65,58 +65,16 @@ class MainClarityWindow(QMainWindow):
         )
         instructions.setWordWrap(True)
 
-        # Create the channel input window for YouTube channels.
-        self._channel_input = QPlainTextEdit()      # TODO: Convert this from a QPlainTextEdit to something more robust.
-
-        # Set custom font details.
-        font_path = r"./fonts/JetBrainsMono-Regular.ttf"        # TODO: Parameterize this.
-        font_id = QFontDatabase.addApplicationFont(font_path)
-        families = QFontDatabase.applicationFontFamilies(font_id)
-
-        # Set font itself.
-        channel_input_font = QFont(families[0], 14)
-        channel_input_font.setStyleHint(QFont.StyleHint.Helvetica)
-        channel_input_font.setFixedPitch(True)
-        self._channel_input.setFont(channel_input_font)
-
-        # First, check contents of YouTube channels config.
-
-        # TODO: Does this path need to stay relative? Also, put path in a config?
-        with open(self.yaml_path, mode="r", encoding="utf-8") as channel_file:
-            channel_contents = yaml.safe_load(channel_file)
-
-        # If it has channel information, set it in the config file.
-        if channel_contents:
-
-            input_box_contents = []
-
-            for youtube_channel in channel_contents["channel_details"]:
-                channel_name = youtube_channel["channel_name"]
-                channel_upload_id = youtube_channel["channel_upload_id"]
-                input_box_contents.append(f"{channel_name}: {channel_upload_id}\n")
-
-            self._channel_input.setPlainText("".join(input_box_contents))
-
-        # If it's empty, then put in placeholder text.
-        else:
-            self._channel_input.setPlaceholderText(
-                "DummyChannel: UUwlk2dj334223pj2jpo2WFQ"
-            )
-
         # TODO: Add CTRL+W to exit keyboard shortcut.
         # TODO: Add menu option that tells keyboard shortcuts.
 
-        # If not empty, populate it with this the config contents.
-        self._channel_input.setFixedHeight(110)
-        self._channel_input.setAccessibleName("YouTube channel URLs")
-
         sync_channels_button = QPushButton("Sync channels")
-        sync_channels_button.clicked.connect(self._load_channels)
 
-        self.table = QTableWidget(0, 2, self)
-        self.table.setHorizontalHeaderLabels(HEADERS)
-        self.table.setColumnWidth(0, 300)
-        self.table.horizontalHeader().setStretchLastSection(True)
+        self.channel_contents_table = QTableWidget(0, 2, self)
+        self.channel_contents_table.setHorizontalHeaderLabels(HEADERS)
+        self.channel_contents_table.setColumnWidth(0, 300)
+        self.channel_contents_table.horizontalHeader().setStretchLastSection(True)
+        self.load_yaml()
 
         self.add_row_btn = QPushButton("Add Row", self)
         self.add_row_btn.clicked.connect(self.add_row)
@@ -151,15 +109,12 @@ class MainClarityWindow(QMainWindow):
         layout = QVBoxLayout(content)
         layout.addWidget(heading)
         layout.addWidget(instructions)
-        # layout.addWidget(self._channel_input)
-        # layout.addWidget(sync_channels_button)
-        layout.addWidget(self.table)
+        layout.addWidget(self.channel_contents_table)
         layout.addLayout(button_row)
+        layout.addWidget(sync_channels_button)
         layout.addWidget(self._list_heading)
         layout.addWidget(scroll_area, stretch=1)
         self.setCentralWidget(content)
-
-        self.load_yaml()
 
     def _load_channels(self) -> None:
         try:
@@ -230,21 +185,21 @@ class MainClarityWindow(QMainWindow):
     # Table Methods.
 
     def add_row(self, col1: str = "", col2: str = "") -> None:
-        row_idx = self.table.rowCount()
-        self.table.insertRow(row_idx)
-        self.table.setItem(row_idx, 0, QTableWidgetItem(col1))
-        self.table.setItem(row_idx, 1, QTableWidgetItem(col2))
+        row_idx = self.channel_contents_table.rowCount()
+        self.channel_contents_table.insertRow(row_idx)
+        self.channel_contents_table.setItem(row_idx, 0, QTableWidgetItem(col1))
+        self.channel_contents_table.setItem(row_idx, 1, QTableWidgetItem(col2))
 
     def delete_selected_rows(self) -> None:
 
-        selected_rows = {index.row() for index in self.table.selectedIndexes()}
+        selected_rows = {index.row() for index in self.channel_contents_table.selectedIndexes()}
 
         for row_idx in sorted(selected_rows, reverse=True):
-            self.table.removeRow(row_idx)
+            self.channel_contents_table.removeRow(row_idx)
 
     def load_yaml(self) -> None:
 
-        self.table.setRowCount(0)
+        self.channel_contents_table.setRowCount(0)
 
         if not self.yaml_path.exists():
             return
@@ -265,9 +220,9 @@ class MainClarityWindow(QMainWindow):
 
         rows: list[dict[str, str]] = []
 
-        for row_idx in range(self.table.rowCount()):
-            item1 = self.table.item(row_idx, 0)
-            item2 = self.table.item(row_idx, 1)
+        for row_idx in range(self.channel_contents_table.rowCount()):
+            item1 = self.channel_contents_table.item(row_idx, 0)
+            item2 = self.channel_contents_table.item(row_idx, 1)
             val1 = item1.text() if item1 is not None else ""
             val2 = item2.text() if item2 is not None else ""
             rows.append({"channel_name": val1, "channel_upload_id": val2})
