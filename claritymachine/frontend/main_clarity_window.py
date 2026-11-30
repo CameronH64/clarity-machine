@@ -1,12 +1,11 @@
 from pathlib import Path
 
-from PyQt6.QtGui import QAction, QIcon, QFont, QFontDatabase
+from PyQt6.QtGui import QAction, QIcon
 from PyQt6.QtWidgets import (
     QLabel,
     QMainWindow,
     QMessageBox,
     QPushButton,
-    QPlainTextEdit,
     QScrollArea,
     QVBoxLayout,
     QWidget, QTableWidget, QHBoxLayout, QTableWidgetItem,
@@ -56,6 +55,10 @@ class MainClarityWindow(QMainWindow):
 
     def _create_main_window_content(self) -> None:
 
+        # -----------------------------------------------------
+        # Header Details
+        # -----------------------------------------------------
+
         heading = QLabel("YouTube channel library")
         heading.setObjectName("heading")
 
@@ -68,13 +71,25 @@ class MainClarityWindow(QMainWindow):
         # TODO: Add CTRL+W to exit keyboard shortcut.
         # TODO: Add menu option that tells keyboard shortcuts.
 
+        # -----------------------------------------------------
+        # Sync Button
+        # -----------------------------------------------------
+
         sync_channels_button = QPushButton("Sync channels")
+
+        # -----------------------------------------------------
+        # Channel Contents Table
+        # -----------------------------------------------------
 
         self.channel_contents_table = QTableWidget(0, 2, self)
         self.channel_contents_table.setHorizontalHeaderLabels(HEADERS)
         self.channel_contents_table.setColumnWidth(0, 300)
         self.channel_contents_table.horizontalHeader().setStretchLastSection(True)
-        self.load_yaml()
+        self.load_youtube_channel_details_yaml()
+
+        # -----------------------------------------------------
+        # Table Button Row
+        # -----------------------------------------------------
 
         self.add_row_btn = QPushButton("Add Row", self)
         self.add_row_btn.clicked.connect(self.add_row)
@@ -83,12 +98,16 @@ class MainClarityWindow(QMainWindow):
         self.delete_row_btn.clicked.connect(self.delete_selected_rows)
 
         self.save_btn = QPushButton("Save", self)
-        self.save_btn.clicked.connect(self.save_yaml)
+        self.save_btn.clicked.connect(self.save_youtube_channel_details_yaml)
 
         button_row = QHBoxLayout()
         button_row.addWidget(self.add_row_btn)
         button_row.addWidget(self.delete_row_btn)
         button_row.addWidget(self.save_btn)
+
+        # -----------------------------------------------------
+        # Make the YouTube Channel Area
+        # -----------------------------------------------------
 
         self._channel_list_layout = QVBoxLayout()
         self._channel_list_layout.setContentsMargins(0, 0, 0, 0)
@@ -104,6 +123,10 @@ class MainClarityWindow(QMainWindow):
 
         self._list_heading = QLabel("Channels")
         self._list_heading.setObjectName("sectionHeading")
+
+        # -----------------------------------------------------
+        # Assign the widgets to the main layout
+        # -----------------------------------------------------
 
         content = QWidget()
         layout = QVBoxLayout(content)
@@ -197,7 +220,7 @@ class MainClarityWindow(QMainWindow):
         for row_idx in sorted(selected_rows, reverse=True):
             self.channel_contents_table.removeRow(row_idx)
 
-    def load_yaml(self) -> None:
+    def load_youtube_channel_details_yaml(self) -> None:
 
         self.channel_contents_table.setRowCount(0)
 
@@ -216,7 +239,7 @@ class MainClarityWindow(QMainWindow):
                     "" if v2 is None else str(v2),
                 )
 
-    def save_yaml(self) -> None:
+    def save_youtube_channel_details_yaml(self) -> None:
 
         rows: list[dict[str, str]] = []
 
